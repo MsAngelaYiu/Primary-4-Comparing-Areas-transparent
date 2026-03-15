@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Primary 4 Maths: Comparing Area</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #f0f9ff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            touch-action: none;
+        }
+        .canvas-area {
+            width: 100%;
+            height: calc(100vh - 180px);
+            position: relative;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+            overflow: hidden;
+            transition: background-image 0.3s ease;
+        }
+        .canvas-area.no-grid {
+            background-image: none;
+            background-color: white;
+        }
+        .shape {
+            position: absolute;
+            cursor: move;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 2px solid rgba(0,0,0,0.2);
+            transition: border-color 0.2s, background-color 0.2s;
+            user-select: none;
+            touch-action: none;
+        }
+        .shape:hover {
+            border-color: rgba(0,0,0,0.5);
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .shape-label {
+            pointer-events: none;
+            text-shadow: 0 0 2px white;
+        }
+        .controls {
+            background: white;
+            padding: 1rem;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            height: 180px;
+        }
+        /* Class to hide numeric labels/inputs and sliders */
+        .hidden-ui {
+            visibility: hidden;
+            pointer-events: none;
+        }
+        input[type="number"] {
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            padding: 2px 4px;
+            text-align: center;
+        }
+        input[type="number"]:focus {
+            outline: 2px solid #3b82f6;
+            border-color: transparent;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white p-4 shadow-md flex justify-between items-center">
+        <div>
+            <h1 class="text-xl font-bold">🏫 Primary 4: Comparing Areas</h1>
+            <p class="text-sm opacity-90 text-blue-100">Superposition Method: Overlap shapes to compare.</p>
+        </div>
+        <div class="flex gap-2">
+            <button id="toggleGrid" class="bg-blue-500 text-white border border-blue-400 px-4 py-2 rounded-full font-bold text-sm shadow-sm hover:bg-blue-400 transition active:scale-95">
+                Toggle Grid
+            </button>
+            <button id="toggleSizes" class="bg-white text-blue-600 px-4 py-2 rounded-full font-bold text-sm shadow-sm hover:bg-blue-50 transition active:scale-95">
+                Hide All Controls
+            </button>
+        </div>
+    </header>
+
+    <!-- Teaching Canvas -->
+    <main class="canvas-area flex-grow" id="canvas">
+        <!-- Shape A: Blue Rectangle -->
+        <div id="shapeA" class="shape rounded-sm bg-blue-500 bg-opacity-40 text-blue-900" 
+             style="width: 200px; height: 120px; left: 100px; top: 100px; transform: rotate(0deg);">
+            <span class="shape-label">Shape A</span>
+        </div>
+
+        <!-- Shape B: Red Rectangle/Square -->
+        <div id="shapeB" class="shape rounded-sm bg-red-500 bg-opacity-40 text-red-900" 
+             style="width: 150px; height: 150px; left: 450px; top: 100px; transform: rotate(0deg);">
+            <span class="shape-label">Shape B</span>
+        </div>
+    </main>
+
+    <!-- Toolbar -->
+    <footer class="controls grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-slate-200">
+        <div class="space-y-2">
+            <h3 class="font-bold text-slate-700">Resize Shape A (Blue)</h3>
+            <div class="flex gap-2 items-center">
+                <span class="text-xs text-slate-400 w-4 control-item">W:</span>
+                <input type="range" id="widthA" min="50" max="400" value="200" class="w-full control-item">
+                <input type="number" id="numWA" value="200" min="50" max="400" class="text-xs font-mono w-14 control-item">
+            </div>
+            <div class="flex gap-2 items-center">
+                <span class="text-xs text-slate-400 w-4 control-item">H:</span>
+                <input type="range" id="heightA" min="50" max="400" value="120" class="w-full control-item">
+                <input type="number" id="numHA" value="120" min="50" max="400" class="text-xs font-mono w-14 control-item">
+            </div>
+        </div>
+
+        <div class="space-y-2">
+            <h3 class="font-bold text-slate-700">Resize Shape B (Red)</h3>
+            <div class="flex gap-2 items-center">
+                <span class="text-xs text-slate-400 w-4 control-item">W:</span>
+                <input type="range" id="widthB" min="50" max="400" value="150" class="w-full control-item">
+                <input type="number" id="numWB" value="150" min="50" max="400" class="text-xs font-mono w-14 control-item">
+            </div>
+            <div class="flex gap-2 items-center">
+                <span class="text-xs text-slate-400 w-4 control-item">H:</span>
+                <input type="range" id="heightB" min="50" max="400" value="150" class="w-full control-item">
+                <input type="number" id="numHB" value="150" min="50" max="400" class="text-xs font-mono w-14 control-item">
+            </div>
+        </div>
+
+        <div class="flex flex-col justify-center gap-2">
+            <div class="flex gap-2">
+                <button id="rotateA" class="flex-1 bg-blue-100 hover:bg-blue-200 text-blue-700 py-2 px-3 rounded text-xs font-bold transition">Rotate A</button>
+                <button id="rotateB" class="flex-1 bg-red-100 hover:bg-red-200 text-red-700 py-2 px-3 rounded text-xs font-bold transition">Rotate B</button>
+            </div>
+            <button id="resetPos" class="bg-slate-700 hover:bg-slate-800 text-white py-2 px-3 rounded text-sm font-semibold transition">Reset Positions</button>
+        </div>
+    </footer>
+
+    <script>
+        const shapes = ['shapeA', 'shapeB'];
+        let activeShape = null;
+        let offset = { x: 0, y: 0 };
+        let rotations = { shapeA: 0, shapeB: 0 };
+        let controlsHidden = false;
+
+        // Toggle Grid Background
+        const toggleGridBtn = document.getElementById('toggleGrid');
+        const canvas = document.getElementById('canvas');
+        
+        toggleGridBtn.addEventListener('click', () => {
+            canvas.classList.toggle('no-grid');
+            toggleGridBtn.classList.toggle('bg-blue-500');
+            toggleGridBtn.classList.toggle('bg-blue-800');
+        });
+
+        // Toggle Visibility for Numbers and Sliders
+        const toggleBtn = document.getElementById('toggleSizes');
+        const controlItems = document.querySelectorAll('.control-item');
+
+        toggleBtn.addEventListener('click', () => {
+            controlsHidden = !controlsHidden;
+            controlItems.forEach(item => {
+                if (controlsHidden) {
+                    item.classList.add('hidden-ui');
+                } else {
+                    item.classList.remove('hidden-ui');
+                }
+            });
+            toggleBtn.textContent = controlsHidden ? "Show All Controls" : "Hide All Controls";
+            toggleBtn.classList.toggle('bg-blue-600');
+            toggleBtn.classList.toggle('text-white');
+            toggleBtn.classList.toggle('bg-white');
+            toggleBtn.classList.toggle('text-blue-600');
+        });
+
+        // Handle Dragging
+        document.addEventListener('mousedown', startDrag);
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', endDrag);
+
+        document.addEventListener('touchstart', (e) => startDrag(e.touches[0]), {passive: false});
+        document.addEventListener('touchmove', (e) => drag(e.touches[0]), {passive: false});
+        document.addEventListener('touchend', endDrag);
+
+        function startDrag(e) {
+            const target = e.target.closest('.shape');
+            if (target) {
+                activeShape = target;
+                const rect = activeShape.getBoundingClientRect();
+                offset.x = e.clientX - rect.left;
+                offset.y = e.clientY - rect.top;
+                activeShape.style.zIndex = 100;
+                shapes.forEach(id => {
+                    if (id !== activeShape.id) document.getElementById(id).style.zIndex = 1;
+                });
+            }
+        }
+
+        function drag(e) {
+            if (activeShape) {
+                const canvasRect = canvas.getBoundingClientRect();
+                let x = e.clientX - canvasRect.left - offset.x;
+                let y = e.clientY - canvasRect.top - offset.y;
+                
+                activeShape.style.left = x + 'px';
+                activeShape.style.top = y + 'px';
+            }
+        }
+
+        function endDrag() {
+            activeShape = null;
+        }
+
+        // Sync Slider and Number Input
+        function setupDualControl(sliderId, inputId, shapeId, property) {
+            const slider = document.getElementById(sliderId);
+            const input = document.getElementById(inputId);
+            const shape = document.getElementById(shapeId);
+
+            const update = (val) => {
+                const clampedVal = Math.min(Math.max(val, 50), 400);
+                slider.value = clampedVal;
+                input.value = clampedVal;
+                if (property === 'width') {
+                    shape.style.width = clampedVal + 'px';
+                } else {
+                    shape.style.height = clampedVal + 'px';
+                }
+            };
+
+            slider.addEventListener('input', () => update(slider.value));
+            input.addEventListener('input', () => update(input.value));
+            input.addEventListener('blur', () => {
+                if (input.value < 50) update(50);
+                if (input.value > 400) update(400);
+            });
+        }
+
+        setupDualControl('widthA', 'numWA', 'shapeA', 'width');
+        setupDualControl('heightA', 'numHA', 'shapeA', 'height');
+        setupDualControl('widthB', 'numWB', 'shapeB', 'width');
+        setupDualControl('heightB', 'numHB', 'shapeB', 'height');
+
+        // Handle Rotation
+        document.getElementById('rotateA').onclick = () => {
+            rotations.shapeA = (rotations.shapeA + 90) % 360;
+            document.getElementById('shapeA').style.transform = `rotate(${rotations.shapeA}deg)`;
+        };
+
+        document.getElementById('rotateB').onclick = () => {
+            rotations.shapeB = (rotations.shapeB + 90) % 360;
+            document.getElementById('shapeB').style.transform = `rotate(${rotations.shapeB}deg)`;
+        };
+
+        // Reset positions
+        document.getElementById('resetPos').onclick = () => {
+            const a = document.getElementById('shapeA');
+            const b = document.getElementById('shapeB');
+            a.style.left = '100px';
+            a.style.top = '100px';
+            b.style.left = '450px';
+            b.style.top = '100px';
+        };
+    </script>
+</body>
+</html>
